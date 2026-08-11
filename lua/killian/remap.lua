@@ -7,11 +7,16 @@ vim.g.mapleader = " "
 vim.keymap.set("v", "J", ":m '>+1<CR>gv=gv")
 vim.keymap.set("v", "K", ":m '<-2<CR>gv=gv")
 
-vim.keymap.set("i", "jj", "<Esc>")
+vim.keymap.set("i", "jj", "<Esc>j")
 vim.keymap.set("i", "jk", "<Esc>")
-vim.keymap.set("i", "kk", "<Esc>")
-vim.keymap.set("i", "kj", "<Esc>")
+vim.keymap.set("i", "kk", "<Esc>k")
+vim.keymap.set("i", "JJ", "<Esc>j")
+vim.keymap.set("i", "JK", "<Esc>")
+vim.keymap.set("i", "KK", "<Esc>k")
 vim.keymap.set("i", "<C-c>", "<Esc>")
+
+-- remap Q to first character in line
+vim.keymap.set("n", "Q", "^")
 
 -- search and stay in middle
 vim.keymap.set("n", "n", "nzzzv")
@@ -27,9 +32,53 @@ vim.keymap.set("n", "<leader>Y", [["+Y]], { desc = "Yank line to system clipboar
 --leader s to search and replace all instances of word cursor is on
 vim.keymap.set("n", "<leader>s", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]], { desc = "Search and replace word under cursor" })
 
+--open 
+local function open_in_code_browser()
+    local base_url = "https://github.com/scriptdash/scriptdash/blob/master/"
+
+    -- Form code browser URL from file path and base
+    -- TODO: support branches other than mainline
+    local file_path = vim.fn.expand("%:p")
+    -- TODO: implement more than scriptdash repo (will need project root and maybe mapping table)
+    local project_root = vim.fn.fnamemodify(vim.fn.getcwd(), ":t") 
+    local relative_path = file_path:gsub(".*/" .. project_root .. "/", "")
+    local url = string.format("%s%s", base_url, relative_path)
+    -- example
+    -- https://github.com/scriptdash/scriptdash/blob/master/app/controllers/admin/sessions_controller.rb
+
+    -- TODO: verify not possible on dev desks
+    -- Send the URL to your local browser
+    local cmd = "open " .. url
+    os.execute(cmd)
+    --
+    -- TEMP: disable trigger and clearing; for now just click on the link provided in status bar
+    -- with cmd+click. This is because trigger function for separating and automatically opening
+    -- the link is not working as expected
+
+    -- AL2 doesn't have xdg-open, workaround is to simply print to status bar and have an iTerm2 trigger that opens the URL matching the regex
+    vim.api.nvim_echo({{string.format("Link: %s", url), "None"}}, false, {})
+    -- clear the status bar so we don't open a ton of tabs every time we toggle back to the window
+    --local file_name = string.sub(file_path, file_path:match(".*/()"), -1)
+    --vim.defer_fn(function()
+    --    vim.api.nvim_echo({{"Opened `" .. file_name .. "` in code browser", "None"}}, false, {})
+    --end, 1000) -- raise if iTerm2 isn't triggering
+end
+
+vim.keymap.set("n", "<leader>bg", function()
+    if vim.o.background == "dark" then
+        --vim.o.background = "light"
+        -- Optional: change to a specific light colorscheme if needed
+        vim.cmd("colorscheme catppuccin-latte")
+    else
+        --vim.o.background = "dark"
+        -- Optional: change to a specific dark colorscheme if needed
+        vim.cmd("colorscheme catppuccin-frappe")
+    end
+end, { desc = "Toggle light/dark background" })
+
 -- open current file in codebrowser
 -- TODO: move to work branch
-local function open_in_code_browser()
+local function open_in_code_browser_amazon()
     local base_url = "https://code.amazon.com/packages/"
 
     -- Form code browser URL from file path and base

@@ -26,3 +26,8 @@ vim.opt.scrolloff = 6
 --vim.opt.smartcase = true
 
 --vim.opt.colorcolumn = "80"
+
+---------------- LSP ----------------
+-- fix autoselecting first option and filling out
+vim.opt.completeopt = {"menu", "menuone", "noselect"}
+

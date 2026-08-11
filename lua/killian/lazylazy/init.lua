@@ -23,7 +23,15 @@ return {
         priority = 1000,
         config = function()
             require("monokai-pro").setup()
-            vim.cmd("colorscheme monokai-pro")
+            --vim.cmd("colorscheme monokai-pro")
+        end
+    },
+    {
+        "catppuccin/nvim",
+        name = "catppuccin",
+        priotity = 1000,
+        config = function()
+            vim.cmd("colorscheme catppuccin-macchiato")
         end
     },
     {
@@ -150,16 +158,36 @@ return {
     {
         "christoomey/vim-tmux-navigator",
     },
-    -- tools
+    -- zellij nav
+    --{
+    --    "swaits/zellij-nav.nvim",
+    --    lazy = true,
+    --    event = "VeryLazy",
+    --    keys = {
+    --        { "<c-h>", "<cmd>ZellijNavigateLeftTab<cr>",  { silent = true, desc = "navigate left or tab"  } },
+    --        { "<c-j>", "<cmd>ZellijNavigateDown<cr>",  { silent = true, desc = "navigate down"  } },
+    --        { "<c-k>", "<cmd>ZellijNavigateUp<cr>",    { silent = true, desc = "navigate up"    } },
+    --        { "<c-l>", "<cmd>ZellijNavigateRightTab<cr>", { silent = true, desc = "navigate right or tab" } },
+    --    },
+    --    opts = {},
+    --},
+    -- Lazy.nvim
     {
-        'norcalli/nvim-colorizer.lua',
-        name = "colorizer",
+        "hiasr/vim-zellij-navigator.nvim",
         config = function()
-            require("colorizer").setup {
-            }
+            require('vim-zellij-navigator').setup()
         end
-        -- test #fe45a2
     },
+    -- tools
+    --{
+    --    'norcalli/nvim-colorizer.lua',
+    --    name = "colorizer",
+    --    config = function()
+    --        require("colorizer").setup {
+    --        }
+    --    end
+    --    -- test #fe45a2
+    --},
     -- /tools
     -- fun plugins
     {

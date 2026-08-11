@@ -1,18 +1,22 @@
 -- ~/.config/nvim/lua/plugins/lspconfig.lua
+-- mason is breaking; starting anew
 return {
     "neovim/nvim-lspconfig",
     dependencies = {
         "williamboman/mason.nvim",
         "williamboman/mason-lspconfig.nvim",
         'WhoIsSethDaniel/mason-tool-installer.nvim',
-        "mfussenegger/nvim-jdtls",
+        --"mfussenegger/nvim-jdtls",
         "hrsh7th/cmp-nvim-lsp",
         { 'j-hui/fidget.nvim', opts = {} },
+        -- plugin for ruby YARD docs
+        'noprompt/vim-yardoc',
     },
 
     config = function()
         local lspconfig = require("lspconfig")
         local mason = require("mason")
+        mason.setup()
         local mason_lspconfig = require("mason-lspconfig")
         mason_lspconfig.setup({})
         local mason_tool_installer = require("mason-tool-installer")
@@ -23,31 +27,11 @@ return {
         local server_configs = {
             -- place language server names and their configuration here as a key-value pair
             ts_ls = {},
-            pyright = {}
+            pyright = {},
+            ruby_lsp = {},
+            -- broken?: /Users/killian.greene/.local/state/nvim/lsp.log
+            sorbet = {}
         }
-
-        mason.setup()
-
-        -- barium
-        vim.filetype.add({
-            filename = {
-                ['Config'] = function()
-                    vim.b.brazil_package_Config = 1
-                    return 'brazil-config'
-                end,
-            },
-        })
-        configs.barium = {
-            default_config = {
-                cmd = {'barium'};
-                filetypes = {'brazil-config'};
-                root_dir = function(fname)
-                    return lspconfig.util.find_git_ancestor(fname)
-                end;
-                settings = {};
-            };
-        }
-        lspconfig.barium.setup({})
 
         local mason_ensure_installed = vim.tbl_keys(server_configs or {})
         vim.list_extend(
