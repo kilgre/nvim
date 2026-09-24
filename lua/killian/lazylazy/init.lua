@@ -157,6 +157,11 @@ return {
     -- tmux navigation
     {
         "christoomey/vim-tmux-navigator",
+        -- needed for using both herdr and tmux nav
+        -- see: https://github.com/bojackduy/nvim-herdr-navigation#4-keep-vim-tmux-navigator-outside-herdr
+        cond = function()
+            return vim.env.HERDR_PANE_ID == nil
+        end,
     },
     -- zellij nav
     --{
