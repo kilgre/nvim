@@ -115,3 +115,24 @@ local function open_in_code_browser_amazon()
 end
 
 vim.keymap.set("n", "<leader>fc", open_in_code_browser, { desc = "Open file in Code Browser" })
+
+-- open current file in VS Code (via the `code` CLI)
+local function open_in_vscode()
+    local file_path = vim.fn.expand("%:p")
+    if file_path == "" then
+        vim.notify("Buffer has no file on disk", vim.log.levels.WARN)
+        return
+    end
+    if vim.bo.modified then
+        vim.notify("Buffer has unsaved changes; VS Code will show the saved file", vim.log.levels.WARN)
+    end
+    if vim.fn.executable("code") == 0 then
+        vim.notify("`code` CLI not found in PATH", vim.log.levels.ERROR)
+        return
+    end
+    -- detach so neovim doesn't wait on VS Code
+    vim.fn.jobstart({ "code", file_path }, { detach = true })
+    vim.notify("Opened in VS Code: " .. vim.fn.expand("%:t"))
+end
+
+vim.keymap.set("n", "<leader>cv", open_in_vscode, { desc = "Open file in VS Code" })
