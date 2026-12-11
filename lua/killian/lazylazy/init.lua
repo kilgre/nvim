@@ -200,6 +200,11 @@ return {
     },
     {
         'MeanderingProgrammer/render-markdown.nvim',
+        name = "RenderMarkdown",
+        config = function ()
+            local rm = require('render-markdown')
+            vim.keymap.set("n", "<leader>rm", function() rm:toggle() end, { desc = "Toggle RenderMarkdown" })
+        end,
         dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-mini/mini.nvim' },            -- if you use the mini.nvim suite
         -- dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-mini/mini.icons' },        -- if you use standalone mini plugins
         -- dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-tree/nvim-web-devicons' }, -- if you prefer nvim-web-devicons

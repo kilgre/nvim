@@ -14,23 +14,17 @@ return {
     },
 
     config = function()
-        local lspconfig = require("lspconfig")
         local mason = require("mason")
         mason.setup()
         local mason_lspconfig = require("mason-lspconfig")
-        mason_lspconfig.setup({})
         local mason_tool_installer = require("mason-tool-installer")
-        local configs = require("lspconfig.configs")
 
-        local default_capabilities = vim.lsp.protocol.make_client_capabilities()
-
+        -- servers installed by mason (keys are lspconfig names)
         local server_configs = {
             -- place language server names and their configuration here as a key-value pair
             ts_ls = {},
             pyright = {},
             ruby_lsp = {},
-            -- broken?: /Users/killian.greene/.local/state/nvim/lsp.log
-            sorbet = {}
         }
 
         local mason_ensure_installed = vim.tbl_keys(server_configs or {})
@@ -46,30 +40,37 @@ return {
             ensure_installed = mason_ensure_installed
         })
 
+        -- completion capabilities for every server
+        vim.lsp.config("*", {
+            capabilities = vim.tbl_deep_extend(
+                "force",
+                vim.lsp.protocol.make_client_capabilities(),
+                require("cmp_nvim_lsp").default_capabilities()
+            ),
+        })
+        for name, cfg in pairs(server_configs) do
+            vim.lsp.config(name, cfg)
+        end
+
+        -- mason-lspconfig v2 auto-enables every mason-installed server
+        -- (jdtls is started by ftplugin/java.lua instead)
         mason_lspconfig.setup({
-            handlers = {
-                function(server_name)
-                    local server_config = server_configs[server_name] or {}
-                    server_config.capabilities = vim.tbl_deep_extend(
-                        "force",
-                        default_capabilities,
-                        server_config.capabilities or {}
-                    )
-                    lspconfig[server_name].setup(server_config)
-                end,
-                ['jdtls'] = function() end
-            },
+            automatic_enable = { exclude = { "jdtls", "sorbet" } },
         })
 
-        -- completions
-        local cmp_nvim_lsp = require("cmp_nvim_lsp")
-
-        local default_capabilities = vim.lsp.protocol.make_client_capabilities()
-        default_capabilities = vim.tbl_deep_extend(
-            "force",
-            default_capabilities,
-            cmp_nvim_lsp.default_capabilities()
-        )
+        -- Sorbet: only in projects with sorbet/config (e.g. scriptdash), using the
+        -- project's pinned sorbet via bundler. Runs alongside ruby_lsp, which
+        -- detects Sorbet and defers typed-file features to it.
+        vim.lsp.config("sorbet", {
+            cmd = { "bundle", "exec", "srb", "tc", "--lsp" },
+            root_dir = function(bufnr, on_dir)
+                local root = vim.fs.root(bufnr, { "Gemfile" })
+                if root and vim.uv.fs_stat(root .. "/sorbet/config") then
+                    on_dir(root)
+                end
+            end,
+        })
+        vim.lsp.enable("sorbet")
 
         vim.api.nvim_create_autocmd("LspAttach", {
             group = vim.api.nvim_create_augroup("lsp-attach-keybinds", { clear = true }),
